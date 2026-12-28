@@ -1,0 +1,112 @@
+PROJECT PORTFOLIO
+
+This document contains information about three sample software projects.
+It is designed for testing document summarization and document-based
+question answering.
+
+PROJECT 1: SMART LIBRARY MANAGEMENT SYSTEM
+
+Project Name: Smart Library Management System
+
+Project Description: The Smart Library Management System is a web-based
+application designed to help a college library manage books, students,
+borrowing records, and returns. It reduces manual record keeping and
+makes it easier for librarians to find information.
+
+Main Objective: The main objective is to organize library operations in
+one system and reduce the time spent on routine tasks.
+
+Target Users: - Librarians - College students - Library administrators
+
+Technology Stack: - Python - Flask - SQLite - HTML - CSS - JavaScript
+
+Key Features: 1. Book Management: Librarians can add, update, search,
+and remove book records. 2. Student Records: The system stores student
+names, registration numbers, and contact details. 3. Issue and Return:
+Librarians can record when a book is borrowed and when it is returned.
+4. Search: Users can search for books by title, author, or category. 5.
+Due-Date Tracking: The system displays the expected return date for
+borrowed books.
+
+Expected Benefits: - Faster book searches. - More organized borrowing
+records. - Reduced manual paperwork. - Easier tracking of overdue books.
+
+Possible Future Improvements: - Email reminders for due dates. - A
+student login portal. - Barcode-based book issue and return.
+
+PROJECT 2: PERSONAL EXPENSE TRACKER
+
+Project Name: Personal Expense Tracker
+
+Project Description: The Personal Expense Tracker is a simple
+application that helps users record their daily income and expenses. It
+groups transactions into categories and displays a monthly overview so
+users can understand where their money goes.
+
+Main Objective: The main objective is to help users monitor spending
+habits and plan a monthly budget.
+
+Target Users: - Students - Working professionals - Individuals who want
+to manage personal finances
+
+Technology Stack: - Python - Streamlit - Pandas - SQLite - Matplotlib
+
+Key Features: 1. Transaction Entry: Users can record an income or
+expense with an amount, date, and description. 2. Categories: Expenses
+can be grouped into categories such as food, travel, education, and
+bills. 3. Monthly Summary: The application calculates total income,
+total expenses, and remaining balance for a selected month. 4. Charts:
+Charts show spending by category. 5. Transaction History: Users can view
+and filter previous transactions.
+
+Expected Benefits: - Better awareness of spending habits. - Easier
+monthly budget planning. - A clear view of income and expenses. - Less
+dependence on handwritten records.
+
+Possible Future Improvements: - Export reports as CSV or PDF. - Add
+recurring transactions. - Add optional password protection.
+
+PROJECT 3: AI DOCUMENT ASSISTANT
+
+Project Name: AI Document Assistant
+
+Project Description: The AI Document Assistant is a command-line
+application that uses a language model to summarize text files and
+answer questions about their contents. The user provides a file name
+when requesting a summary. The application reads that file and sends its
+content to the language model.
+
+Main Objective: The main objective is to make information in text
+documents easier to understand and retrieve.
+
+Target Users: - Students - Developers - Office workers - People who
+regularly work with text documents
+
+Technology Stack: - Python - OpenAI Python SDK - Ollama - A locally
+hosted language model - python-dotenv
+
+Key Features: 1. Dynamic File Selection: The user can provide a text
+file name in a summarization command. 2. File Reading: A Python function
+reads the requested text file. 3. Summarization: The language model
+creates a concise summary from the file content. 4. General Questions:
+The assistant can answer general questions using the language model. 5.
+Conversation Memory: The application stores previous user and assistant
+messages during the running session.
+
+Basic Workflow: 1. The user enters a command such as “summarize
+project.txt”. 2. The application extracts the file name from the
+command. 3. The file-reading function loads the requested file. 4. The
+application sends the document content to the language model. 5. The
+language model generates a summary. 6. The application displays the
+summary to the user.
+
+Expected Benefits: - Faster understanding of long text files. - Easier
+access to important information. - A simple interface for document
+summarization. - An opportunity to learn file handling and
+language-model integration.
+
+Possible Future Improvements: - Support PDF and DOCX files. - Allow
+users to ask questions about a selected document. - Add
+document-specific conversation memory. - Improve command detection for
+different ways of asking for a summary.
+

@@ -1,0 +1,26 @@
+
+# Environment
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Database and vector storage
+*.db
+chroma_db/
+
+# Logs
+*.log
+
+# Secrets
+secrets/

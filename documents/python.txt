@@ -1,0 +1,1344 @@
+MASTER KNOWLEDGE BASE: PYTHON ENGINEERING FOR ADVANCED RAG TESTING
+Document ID: PYTHON-MASTER-001
+Category: Python Programming, Software Engineering, Performance, Testing, Tooling
+Purpose: A single large, deliberately interconnected text corpus for testing advanced Retrieval-Augmented Generation (RAG) pipelines.
+Version: 1.0
+Last updated: 2026-12-11
+
+============================================================
+TABLE OF CONTENTS
+============================================================
+
+1. Python Language Overview
+2. Variables, Types, Mutability, Equality, and Identity
+3. Control Flow and Functions
+4. Collections and Data Structures
+5. Object-Oriented Programming
+6. Iterators, Iterables, and Generators
+7. Exceptions, Context Managers, and Resource Management
+8. Files, CSV, JSON, and Streaming Data
+9. Modules, Imports, Packages, and Virtual Environments
+10. Python Testing, Fixtures, Mocking, and Debugging
+11. Complexity, Profiling, Memory, and Optimization
+12. Copying, References, Garbage Collection, and Caching
+13. Threading, Multiprocessing, and Asyncio
+14. Networking and API Engineering
+15. Type Hints, Dataclasses, and Code Quality
+16. Decorators, Closures, and Descriptors
+17. Python Version-Sensitive Features
+18. Applied Engineering Scenarios
+19. Cross-Topic Engineering Case Studies
+20. Troubleshooting Knowledge Base
+21. RAG Evaluation Questions and Expected Evidence
+22. Unanswerable Questions and Abstention Tests
+23. Nuance, Misconception, and Conflict Tests
+24. Glossary
+
+============================================================
+1. PYTHON LANGUAGE OVERVIEW
+============================================================
+
+Python is a high-level, general-purpose programming language designed with an emphasis on readability and developer productivity. Python supports procedural, object-oriented, and functional programming styles. It is dynamically typed: variables do not require explicit type declarations, and the type associated with a value is determined at runtime.
+
+Python source code is commonly executed by an implementation such as CPython. CPython compiles source code to bytecode and executes that bytecode using its virtual machine. Other Python implementations may use different execution strategies. Therefore, a statement about Python language behavior should not automatically be treated as a statement about every implementation detail of CPython.
+
+Indentation defines suites of statements. A colon introduces a compound statement's suite, and consistent indentation is required. Python uses significant whitespace, unlike languages where braces commonly define blocks.
+
+Python is commonly used for:
+- Web services and backend APIs.
+- Automation and scripting.
+- Data analysis and scientific computing.
+- Machine learning and artificial intelligence.
+- Testing and developer tooling.
+- Networking and asynchronous services.
+- Data engineering and ETL pipelines.
+
+The Python standard library provides modules for common tasks such as file handling, JSON processing, dates, regular expressions, concurrency, testing, and command-line argument parsing. Third-party packages extend the language for specialized tasks.
+
+Important distinction: Python is dynamically typed, but it is not untyped. Every runtime object has a type. Type hints can document intended types and help static analysis tools, but ordinary Python does not enforce all annotations at runtime.
+
+============================================================
+2. VARIABLES, TYPES, MUTABILITY, EQUALITY, AND IDENTITY
+============================================================
+
+A variable name is a binding to an object. Assignment usually binds a name to an existing object; it does not necessarily copy the object.
+
+Example:
+    first = [10, 20]
+    second = first
+    second.append(30)
+    # first is now [10, 20, 30]
+
+Both names refer to the same list object.
+
+CORE BUILT-IN TYPES
+
+int:
+Represents integers, such as 0, 17, and -42. Python integers can grow beyond the fixed-width integer range common in lower-level languages, subject to available memory.
+
+float:
+Represents floating-point values. Floating-point arithmetic can introduce rounding effects because many decimal fractions cannot be represented exactly in binary floating-point.
+
+str:
+Represents immutable Unicode text. String methods generally return new strings rather than modifying the original string.
+
+bool:
+Represents True and False. bool is a subclass of int in Python, although boolean values should generally be used according to their logical meaning.
+
+list:
+An ordered, mutable collection. Lists allow duplicate elements and indexed access.
+
+tuple:
+An ordered, immutable collection. A tuple can contain mutable objects, but its item bindings cannot be reassigned after construction.
+
+set:
+A collection of unique hashable objects. Sets support union, intersection, and difference. Sets do not provide positional indexing.
+
+dict:
+A mutable mapping from hashable keys to values. Modern Python dictionaries preserve insertion order.
+
+None:
+Represents the absence of a value. Use identity comparison, such as value is None, when checking for None.
+
+MUTABILITY
+
+Mutable objects can be changed after creation. Common mutable built-ins include list, dict, and set. Common immutable built-ins include int, float, bool, str, and tuple. A tuple's immutability does not make every object reachable through it immutable.
+
+Example:
+    data = (1, [2, 3])
+    data[1].append(4)
+The tuple still refers to the same list, and that list can be mutated. However, assigning data[1] = [] raises TypeError.
+
+EQUALITY VERSUS IDENTITY
+
+The == operator checks whether two objects are equal in value according to their equality behavior. The is operator checks whether two references point to the same object.
+
+Example:
+    a = [1, 2]
+    b = [1, 2]
+    a == b  # True
+    a is b  # False
+
+Do not use is to compare ordinary strings or numbers for value equality. Use is for singleton identity checks, especially None.
+
+TRUTHINESS
+
+Empty containers, zero numeric values, None, and False are false in boolean contexts. Non-empty containers and most other objects are true. A custom class can define truthiness using __bool__ or __len__.
+
+FUNCTION ARGUMENT BINDING
+
+Python supports positional arguments, keyword arguments, default values, *args, and **kwargs.
+
+*args collects additional positional arguments into a tuple.
+**kwargs collects additional keyword arguments into a dictionary.
+
+Mutable default argument pitfall:
+    def add_item(item, items=[]):
+        items.append(item)
+        return items
+
+The default list is created once when the function is defined, not once per call. Calls that omit items can therefore share state.
+
+Safer implementation:
+    def add_item(item, items=None):
+        if items is None:
+            items = []
+        items.append(item)
+        return items
+
+PARAMETER PASSING
+
+The most accurate description is that Python uses object-reference passing by assignment. A function parameter becomes a local name bound to the passed object. Rebinding the parameter does not rebind the caller's variable. Mutating a shared mutable object can be visible to the caller.
+
+Example:
+    def rebind(value):
+        value = [99]
+
+    def mutate(value):
+        value.append(99)
+
+The first function changes only its local binding. The second mutates the shared list object.
+
+============================================================
+3. CONTROL FLOW AND FUNCTIONS
+============================================================
+
+Conditional statements use if, elif, and else. Loops use for and while. A for loop iterates over an iterable rather than requiring a numeric index. range creates an iterable sequence of integers commonly used for counted loops.
+
+break exits the nearest loop. continue skips the remainder of the current loop iteration. pass is a no-operation statement useful as a placeholder.
+
+Comprehensions provide concise ways to build collections:
+    squares = [x * x for x in range(10)]
+    even_squares = [x * x for x in range(10) if x % 2 == 0]
+    lookup = {x: x * x for x in range(5)}
+    unique_lengths = {len(word) for word in ["cat", "horse", "dog"]}
+
+A function is defined using def. A function can return a value using return. If execution reaches the end without a return statement, the function returns None.
+
+Lambda expressions create small anonymous functions. They are restricted to a single expression and are not a replacement for every ordinary function.
+
+Closures are functions that retain access to variables from an enclosing lexical scope. The nonlocal keyword allows a nested function to rebind a variable in an enclosing function scope. The global keyword refers to a module-level binding.
+
+A generator function uses yield and produces values lazily. See the dedicated iterator and generator section for details.
+
+Recursion occurs when a function calls itself directly or indirectly. Recursive solutions should have a base case and make progress toward it. Deep recursion can hit Python's recursion limit; an iterative approach may be more appropriate for very deep workloads.
+
+============================================================
+4. COLLECTIONS AND DATA STRUCTURES
+============================================================
+
+LIST
+
+A list preserves insertion order, supports duplicates, and can be modified. Index access is O(1). Searching for an item is O(n). Appending is amortized O(1). Inserting or deleting near the beginning generally requires shifting elements and is O(n).
+
+append(x) adds one object to the end.
+extend(iterable) adds each element from an iterable.
+insert(i, x) inserts an element at an index.
+pop() removes and returns an element.
+remove(x) removes the first matching value.
+sort() sorts a list in place.
+sorted(iterable) returns a new sorted list.
+
+A common error is confusing append and extend:
+    values = [1, 2]
+    values.append([3, 4])
+    # [1, 2, [3, 4]]
+    values = [1, 2]
+    values.extend([3, 4])
+    # [1, 2, 3, 4]
+
+TUPLE
+
+A tuple preserves order and permits duplicates, but its item bindings cannot be changed. Tuples are useful for fixed records and can be dictionary keys only when all contained elements are hashable.
+
+A tuple containing a list is unhashable because the list is unhashable. Tuple immutability does not guarantee hashability.
+
+SET
+
+A set stores unique hashable values. Average membership testing, insertion, and removal are O(1), subject to hash behavior and implementation details. Sets are useful for deduplication and membership checks.
+
+Set operations:
+    a | b  # union
+    a & b  # intersection
+    a - b  # difference
+    a ^ b  # symmetric difference
+
+DICTIONARY
+
+A dictionary maps hashable keys to values. Average lookup, insertion, and deletion are O(1). A missing key accessed with square brackets raises KeyError. get(key, default) returns a default when the key is absent.
+
+Example:
+    scores = {"Asha": 91, "Ravi": 84}
+    scores["Mina"] = 88
+    score = scores.get("Tara", 0)
+
+Dictionary keys must be hashable. Values can be mutable.
+
+STACK AND QUEUE
+
+A list can be used as a stack with append and pop at the end. For an efficient queue, collections.deque is generally preferable to repeatedly removing the first element of a list. Removing the first list element requires shifting remaining elements.
+
+COMPLEXITY SUMMARY
+
+List index access: O(1).
+List membership search: O(n).
+List append: amortized O(1).
+List insertion at the beginning: O(n).
+Set membership: average O(1).
+Dictionary key lookup: average O(1).
+Sorting with Python's Timsort: O(n log n) worst case.
+
+Complexity describes growth as input size increases. It does not by itself determine actual runtime. Constant factors, data distribution, hardware, memory behavior, and interpreter overhead matter.
+
+============================================================
+5. OBJECT-ORIENTED PROGRAMMING
+============================================================
+
+A class defines a type and describes data and behavior. An instance is an object created from a class.
+
+__new__ creates and returns an instance. __init__ initializes an already-created instance. __init__ is not technically the object-creation method.
+
+Example:
+    class Account:
+        def __init__(self, owner, balance=0):
+            self.owner = owner
+            self._balance = balance
+
+        @property
+        def balance(self):
+            return self._balance
+
+        def deposit(self, amount):
+            if amount <= 0:
+                raise ValueError("amount must be positive")
+            self._balance += amount
+
+INSTANCE ATTRIBUTES AND CLASS ATTRIBUTES
+
+An instance attribute belongs to an individual object. A class attribute is defined on the class and can be shared by instances unless shadowed by an instance attribute.
+
+A mutable class attribute can accidentally share state:
+    class Team:
+        members = []
+
+Appending to Team.members through one instance affects the shared list observed by other instances. If each instance needs its own list, initialize it in __init__.
+
+INHERITANCE AND METHOD RESOLUTION ORDER
+
+Inheritance allows a class to reuse or specialize behavior from a parent class. Python supports multiple inheritance. The Method Resolution Order (MRO) defines the order in which classes are searched for attributes and methods. Inspect it using ClassName.mro().
+
+super() follows the MRO and is useful for cooperative multiple inheritance. It does not simply mean "call my direct parent" in every multiple-inheritance situation.
+
+POLYMORPHISM AND DUCK TYPING
+
+Polymorphism allows different objects to respond to the same operation with different behavior. Python often uses duck typing: an object is suitable when it supports the required behavior, rather than because it declares a specific inheritance relationship.
+
+ENCAPSULATION
+
+A single leading underscore, such as _balance, indicates a non-public implementation detail by convention. Double leading underscores trigger name mangling. Name mangling reduces accidental name collisions; it does not create absolute privacy.
+
+ABSTRACT BASE CLASSES AND PROTOCOLS
+
+The abc module supports abstract base classes. A class can define abstract methods that subclasses are expected to implement. Structural typing through typing.Protocol can describe expected behavior without requiring explicit inheritance.
+
+PROPERTY
+
+@property exposes a method through attribute-like syntax. It can validate, compute, or control access to a value.
+
+============================================================
+6. ITERATORS, ITERABLES, AND GENERATORS
+============================================================
+
+An iterable is an object capable of providing an iterator, commonly through __iter__. An iterator implements __next__ and returns values one at a time. When exhausted, __next__ raises StopIteration.
+
+A generator function contains yield. Calling it returns a generator object; the body does not run to completion immediately. Execution proceeds as iteration requests values. The generator preserves local state between yields.
+
+Example:
+    def count_up_to(limit):
+        number = 1
+        while number <= limit:
+            yield number
+            number += 1
+
+    numbers = count_up_to(3)
+
+A generator expression is a concise lazy expression:
+    squares = (x * x for x in range(1_000_000))
+
+This creates a generator, not a list. A list comprehension creates and stores the list's values immediately.
+
+WHY GENERATORS MATTER
+
+Generators can reduce memory consumption by producing values on demand. They are useful for large files, streams, ETL pipelines, and data transformations. They do not automatically make every algorithm faster, and they do not automatically create concurrency.
+
+A generator is usually single-use. Once exhausted, a second traversal produces no values. Create a fresh generator when another traversal is required.
+
+yield emits a value and suspends the generator. return ends the generator. yield from delegates iteration to a sub-iterable and can propagate a subgenerator's return value.
+
+GENERATOR PIPELINE EXAMPLE
+
+    def read_numbers(path):
+        with open(path) as file:
+            for line in file:
+                yield int(line.strip())
+
+    def square(numbers):
+        for number in numbers:
+            yield number * number
+
+This pipeline can process records incrementally. If a later stage stores every result in a list, that later stage still consumes memory proportional to the result count.
+
+============================================================
+7. EXCEPTIONS, CONTEXT MANAGERS, AND RESOURCE MANAGEMENT
+============================================================
+
+An exception represents an error or unusual condition during program execution.
+
+try contains code that may fail.
+except handles selected exception types.
+else runs when the try block completes without an exception.
+finally runs during ordinary control flow when leaving the try statement, including when an exception is raised.
+
+Prefer catching specific exception types. A bare except can hide programming errors and can catch signals such as KeyboardInterrupt.
+
+Example:
+    def divide(a, b):
+        if b == 0:
+            raise ZeroDivisionError("b must not be zero")
+        return a / b
+
+raise explicitly raises an exception. Custom exceptions usually inherit from Exception.
+
+A context manager manages setup and cleanup. The with statement uses the context manager protocol. A file opened using with is closed when the block exits, including when an exception occurs.
+
+Example:
+    with open("data.txt", encoding="utf-8") as file:
+        content = file.read()
+
+A context manager commonly implements __enter__ and __exit__. contextlib provides utilities such as contextmanager for defining context managers with generator functions.
+
+Important qualification: finally executes during ordinary Python control flow, but abrupt process termination, interpreter crashes, or severe runtime conditions can prevent cleanup code from running.
+
+============================================================
+8. FILES, CSV, JSON, AND STREAMING DATA
+============================================================
+
+Python supports text and binary file operations through open(). Text mode decodes bytes into strings using an encoding. Specify an encoding such as UTF-8 when working with text files to avoid platform-dependent defaults.
+
+Common modes:
+r: read.
+w: write and truncate an existing file.
+a: append.
+x: create a new file and fail if it already exists.
+b: binary mode.
++: update mode for reading and writing.
+
+For large files, avoid reading the entire file into memory unless the application requires it. Iterate line by line or process fixed-size chunks.
+
+Example:
+    with open("large.log", encoding="utf-8") as file:
+        for line in file:
+            process(line)
+
+The csv module reads and writes CSV data. Use csv.DictReader when each row should be represented as a mapping from column names to values. CSV parsing should use the csv module rather than naïvely splitting lines on commas, because quoted fields can contain commas and newlines.
+
+The json module converts between Python objects and JSON text. json.loads parses a JSON string. json.load reads JSON from a file-like object. json.dumps produces a JSON string. json.dump writes JSON to a file-like object.
+
+JSON object keys are strings. A Python dictionary with non-string keys may not round-trip with identical key types through JSON.
+
+Streaming is useful when a dataset is too large to fit comfortably in memory. A streaming pipeline reads, transforms, and writes records incrementally. Generators can help implement lazy stages. However, if a downstream algorithm requires a global sort or all records simultaneously, the memory requirement may remain large or require external storage.
+
+============================================================
+9. MODULES, IMPORTS, PACKAGES, AND VIRTUAL ENVIRONMENTS
+============================================================
+
+A module is commonly a Python source file. A package organizes modules under a package namespace. Imports make names from modules available to another module.
+
+Python searches configured import locations, including entries in sys.path. Import errors can result from:
+- The package not being installed in the active interpreter.
+- Running a different interpreter than expected.
+- An incorrect working directory or project layout.
+- A missing package initializer in layouts where it is required.
+- Incorrect sys.path configuration.
+- A circular import.
+- A local file shadowing a standard-library or third-party module.
+
+A file named json.py can shadow the standard-library json module when the local directory appears earlier in the import search path. Similar problems can occur with files named random.py, typing.py, asyncio.py, or requests.py.
+
+VIRTUAL ENVIRONMENTS
+
+A virtual environment isolates installed packages for a project.
+
+Create one:
+    python -m venv .venv
+
+Windows PowerShell activation:
+    .venv\Scripts\Activate.ps1
+
+macOS or Linux activation:
+    source .venv/bin/activate
+
+Use:
+    python -m pip install requests
+
+Using python -m pip makes it clearer that pip is associated with the selected Python interpreter.
+
+A common issue occurs when pip reports a package as installed but the script cannot import it. One likely explanation is that pip and the script use different Python interpreters or virtual environments. Verify both executable paths and install the dependency into the interpreter that runs the application.
+
+DEPENDENCY MANAGEMENT
+
+requirements.txt commonly records package requirements and version constraints. It is useful for installing a project's dependencies. It is not automatically a complete, universal lock file. A lock file generated by a dependency-management tool can capture a more complete reproducible dependency resolution.
+
+============================================================
+10. PYTHON TESTING, FIXTURES, MOCKING, AND DEBUGGING
+============================================================
+
+Testing verifies that code behaves as intended. Unit tests focus on small units of behavior. Integration tests verify interactions between components or external systems. End-to-end tests exercise broader workflows.
+
+The standard library includes unittest. pytest is a popular third-party framework that provides concise test functions, fixtures, parameterization, and a rich plugin ecosystem.
+
+A good test suite covers:
+- Expected successful behavior.
+- Boundary values.
+- Empty input.
+- Invalid input.
+- Exception behavior.
+- Regression cases.
+- Important integration boundaries.
+
+Example using pytest:
+    def add(a, b):
+        return a + b
+
+    def test_add():
+        assert add(2, 3) == 5
+
+PARAMETERIZATION
+
+Parameterized tests run the same test logic against multiple input and expected-output combinations. This helps cover edge cases without duplicating test code.
+
+FIXTURES
+
+Fixtures provide reusable setup and cleanup. They can create temporary files, database connections, test objects, or controlled configuration. A fixture should isolate tests and avoid leaking state between them.
+
+MOCKING
+
+Mocks replace dependencies during a test. They are useful when a unit calls a network service, clock, filesystem boundary, or other external dependency. Mocking can make tests deterministic and fast.
+
+Excessive mocking can make tests verify implementation details instead of observable behavior. Keep integration tests for important real interactions.
+
+FLAKY TEST EXAMPLE
+
+A test depends on the current time and a live external API. It fails intermittently because the clock and remote service are uncontrolled. Improve the unit test by injecting a clock abstraction or using a controlled clock mock. Replace the external API dependency with a mock or stub in the unit test. Keep a separate integration test for the real API.
+
+DEBUGGING
+
+Use readable error messages, logging, a debugger, and minimal reproducible examples. Avoid catching all exceptions and silently ignoring them. Record enough context to diagnose failures without exposing secrets.
+
+============================================================
+11. COMPLEXITY, PROFILING, MEMORY, AND OPTIMIZATION
+============================================================
+
+Big-O notation describes how resource use grows as input size grows. It does not directly predict wall-clock time. Constant factors, hardware, interpreter overhead, data distribution, and memory access patterns affect actual performance.
+
+Common complexity examples:
+- O(1): average dictionary key lookup.
+- O(log n): binary search on sorted random-access data.
+- O(n): scan a list.
+- O(n log n): comparison sorting in typical worst-case analysis.
+- O(n^2): many nested pairwise comparisons.
+
+PROFILING
+
+Use cProfile to identify where a program spends execution time. Use timeit for small repeatable timing experiments. Measure representative workloads before optimizing.
+
+Optimization sequence:
+1. Reproduce the performance problem.
+2. Measure baseline behavior.
+3. Profile to locate the bottleneck.
+4. Check algorithmic complexity and data structures.
+5. Improve the relevant algorithm or implementation.
+6. Measure again.
+7. Confirm correctness and memory impact.
+
+Do not assume multiprocessing is the first solution to every slow program. The program may be I/O-bound, algorithmically inefficient, blocked on a database, or spending time in an external service.
+
+MEMORY
+
+Python manages object memory automatically. CPython uses reference counting as an important mechanism, and cyclic garbage collection handles reference cycles. These are CPython implementation details rather than universal language guarantees.
+
+A memory leak-like symptom can be caused by retained references, unbounded caches, global collections, reference cycles, or external resources. Garbage collection cannot free an object that remains reachable through live references.
+
+============================================================
+12. COPYING, REFERENCES, GARBAGE COLLECTION, AND CACHING
+============================================================
+
+ASSIGNMENT
+
+Assignment creates or changes a name binding. It does not copy the referenced object.
+
+SHALLOW COPY
+
+A shallow copy creates a new outer container but retains references to nested objects.
+
+Example:
+    import copy
+    original = [[1, 2], [3, 4]]
+    shallow = copy.copy(original)
+    original[0].append(99)
+
+The nested list is shared, so shallow[0] also reflects the appended value.
+
+DEEP COPY
+
+copy.deepcopy recursively copies nested objects where possible. It is useful when an independent nested structure is required, but deep copying can be expensive and may not be appropriate for objects involving external resources or custom behavior.
+
+Example:
+    deep = copy.deepcopy(original)
+
+REFERENCE COUNTING AND CYCLES
+
+In CPython, reference counting can reclaim objects when their reference count reaches zero. Cyclic garbage collection can detect certain unreachable reference cycles. Other Python implementations may use different memory-management techniques.
+
+CACHING
+
+Caching stores results to avoid repeating expensive computation or I/O. A cache design should define:
+- Cache key and key normalization.
+- Expiration or time-to-live.
+- Invalidation behavior.
+- Maximum size and eviction policy.
+- Behavior when values become stale.
+- Concurrency behavior.
+- Whether cached values can be safely shared or mutated.
+
+Caching can improve latency and reduce repeated work, but introduces memory costs and consistency challenges. A cache with no size or expiration policy can grow without bound.
+
+============================================================
+13. THREADING, MULTIPROCESSING, AND ASYNCIO
+============================================================
+
+CONCURRENCY AND PARALLELISM
+
+Concurrency means multiple tasks make progress during overlapping periods. Parallelism means multiple tasks execute at the same instant. A concurrent program is not necessarily parallel.
+
+THREADING
+
+Threads share a process's memory space. Threading is often useful for I/O-bound workloads such as network requests, waiting for files, or other operations that spend time blocked. Threads can overlap while waiting for I/O.
+
+In standard GIL-enabled CPython builds, the Global Interpreter Lock generally allows only one thread at a time to execute Python bytecode in a given interpreter. Threads can still be useful for I/O-bound tasks. Some native extensions release the GIL during operations. Free-threaded CPython builds are a separate configuration and should not be assumed.
+
+MULTIPROCESSING
+
+Multiprocessing uses separate processes. It can execute CPU-bound Python work in parallel across multiple cores. Processes have separate memory spaces, so data exchange requires communication mechanisms, serialization, shared memory, or other coordination.
+
+Multiprocessing has overhead:
+- Starting processes.
+- Serializing and transferring data.
+- Managing worker lifecycles.
+- Handling failures.
+- Coordinating results.
+- Using additional memory.
+
+It is useful when the computational benefit exceeds these costs.
+
+ASYNCIO
+
+asyncio provides cooperative concurrency using an event loop, async functions, await, and tasks. An async function is defined with async def. Await yields control while an awaited operation is pending, allowing other tasks to progress.
+
+A typical asyncio event loop runs tasks cooperatively in one thread. Declaring a function async does not automatically make CPU-heavy code parallel or use multiple CPU cores.
+
+Asyncio is particularly useful for many concurrent I/O operations when the libraries used support asynchronous interfaces. Blocking synchronous calls inside an async function can block the event loop and prevent other tasks from progressing.
+
+CHOOSING THE MODEL
+
+Many concurrent network calls:
+Consider asyncio if asynchronous libraries are available. Consider a bounded thread pool if the required client library is synchronous.
+
+CPU-heavy pure-Python processing:
+Consider multiprocessing after profiling and evaluating process overhead.
+
+Simple sequential workflow:
+Ordinary synchronous code may be clearest and easiest to maintain.
+
+MIXED WORKLOAD:
+An application may use asyncio for network coordination and a process pool for CPU-heavy work. Complexity, deployment constraints, and resource limits should be considered.
+
+IMPORTANT COMPARISON
+
+Threading:
+- Shared memory within a process.
+- Useful for I/O-bound tasks.
+- Coordination may require locks or thread-safe queues.
+- Standard GIL-enabled CPython limits parallel execution of Python bytecode in one interpreter.
+
+Multiprocessing:
+- Separate process memory.
+- Can use multiple CPU cores for CPU-bound work.
+- Higher startup and communication overhead.
+- Requires explicit data transfer or shared-memory design.
+
+Asyncio:
+- Cooperative task scheduling through an event loop.
+- Especially useful for high-concurrency I/O.
+- Typically runs tasks in one thread unless combined with other execution strategies.
+- Blocking code can stall the event loop.
+
+============================================================
+14. NETWORKING AND API ENGINEERING
+============================================================
+
+An HTTP client sends requests to a server and receives responses. A production API client should consider timeouts, error handling, retries, rate limits, authentication, observability, and response validation.
+
+A timeout prevents a client from waiting indefinitely for a response. A retry can help with transient failures, but retrying every error is dangerous. Use bounded retries and backoff for appropriate transient conditions. Avoid retrying non-idempotent operations without understanding duplicate side effects.
+
+A bounded concurrency limit prevents an application from sending an unbounded number of requests simultaneously. Excessive fan-out can overload the local machine or remote service.
+
+SYNCHRONOUS API FAN-OUT
+
+If a service calls 300 independent HTTP endpoints using a synchronous client, it may spend substantial time waiting. A bounded thread pool can overlap waiting time if the client is synchronous and thread-safe according to its documentation.
+
+ASYNC API FAN-OUT
+
+If an asynchronous HTTP client is available, asyncio can schedule many network operations concurrently. Use semaphores or another concurrency limiter to control the number of active requests. Handle per-request errors and timeouts so that one failure does not necessarily destroy the entire batch.
+
+Do not claim that asyncio itself guarantees parallel CPU execution. Its primary model is cooperative concurrency.
+
+API ERROR HANDLING
+
+Distinguish:
+- Connection errors.
+- Timeouts.
+- HTTP status errors.
+- Rate limiting.
+- Invalid JSON.
+- Schema validation failures.
+- Authentication and authorization errors.
+- Application-level errors contained in a successful HTTP response.
+
+A successful HTTP status does not guarantee that the returned data is semantically valid. Validate required fields and types.
+
+============================================================
+15. TYPE HINTS, DATACLASSES, AND CODE QUALITY
+============================================================
+
+Type hints document expected types and improve editor support and static analysis. They do not generally enforce types at runtime by themselves.
+
+Example:
+    def calculate_total(prices: list[float]) -> float:
+        return sum(prices)
+
+The typing module provides tools such as Any, Optional, Union, Callable, Protocol, TypeVar, and generic type constructs. Modern Python versions support built-in collection generics such as list[str].
+
+Optional[T] traditionally means T or None. In modern annotation syntax, T | None expresses the same union.
+
+A dataclass reduces boilerplate for classes primarily used to store data:
+    from dataclasses import dataclass
+
+    @dataclass
+    class User:
+        name: str
+        age: int
+
+By default, dataclasses generate methods such as __init__ and __repr__. They can also generate equality methods. A frozen dataclass prevents ordinary attribute assignment after initialization, but does not recursively make nested mutable objects immutable.
+
+Code quality practices include:
+- Small functions with clear responsibilities.
+- Descriptive names.
+- Explicit error handling.
+- Type hints where useful.
+- Tests for expected and edge behavior.
+- Consistent formatting.
+- Avoiding hidden shared mutable state.
+- Documenting non-obvious decisions.
+
+============================================================
+16. DECORATORS, CLOSURES, AND DESCRIPTORS
+============================================================
+
+A decorator is a callable that takes another callable or class and returns a replacement or wrapper. The @decorator syntax applies a decorator at function or class definition time.
+
+Example:
+    def announce(function):
+        def wrapper(*args, **kwargs):
+            print("Starting")
+            return function(*args, **kwargs)
+        return wrapper
+
+    @announce
+    def greet(name):
+        return f"Hello, {name}"
+
+In production decorators, functools.wraps is commonly used to preserve metadata such as the wrapped function's name and docstring.
+
+Closures retain references to variables from an enclosing scope. A decorator often uses a closure to remember configuration or the wrapped function.
+
+Descriptors customize attribute access through methods such as __get__, __set__, and __delete__. Properties are implemented using the descriptor protocol.
+
+A decorator does not automatically make a function asynchronous, parallel, cached, or thread-safe. Those behaviors depend on what the decorator actually implements.
+
+============================================================
+17. PYTHON VERSION-SENSITIVE FEATURES
+============================================================
+
+Version-specific answers must identify the Python version and, where relevant, the implementation and build configuration.
+
+Selected milestones:
+- The assignment expression (walrus operator :=) was introduced in Python 3.8.
+- Structural pattern matching using match and case was introduced in Python 3.10.
+- tomllib, for reading TOML in the standard library, was added in Python 3.11.
+- asyncio.TaskGroup was added in Python 3.11.
+- Free-threaded CPython builds began as an evolving option in Python 3.13.
+
+Do not assume every CPython installation is free-threaded. Do not assume every Python implementation has identical implementation details.
+
+When a question asks which Python version is installed on a particular computer, this corpus does not provide that information. The answer must be obtained from that computer, for example by running python --version or python -V in the relevant environment.
+
+============================================================
+18. APPLIED ENGINEERING SCENARIOS
+============================================================
+
+CASE 1: LARGE CSV TRANSFORMATION
+
+A program processes a CSV file larger than available memory. The current implementation reads all rows into a list before transforming them.
+
+Recommended reasoning:
+1. Determine whether all rows truly need to be resident in memory.
+2. Use csv.DictReader or csv.reader to iterate over records.
+3. Transform each row as it is read.
+4. Write results incrementally.
+5. Use generator functions for reusable lazy transformation stages.
+6. Measure memory usage and processing throughput.
+
+Why this works:
+Reading the whole file creates memory usage proportional to the number of rows. Streaming limits the amount of input data held at once. A generator pipeline can preserve laziness between stages. If the application later sorts all rows globally, that requirement may still need substantial memory or external storage.
+
+CASE 2: 300 INDEPENDENT API REQUESTS
+
+A backend calls 300 independent HTTP endpoints. Most time is spent waiting for network responses.
+
+Recommended reasoning:
+1. Confirm that requests are independent.
+2. Check whether an asynchronous HTTP client is available.
+3. Consider asyncio with bounded concurrency if async support exists.
+4. If only a synchronous client is available, consider a bounded thread pool.
+5. Set timeouts and handle per-request errors.
+6. Respect remote rate limits.
+7. Measure total latency and resource consumption.
+
+Do not choose multiprocessing solely because there are 300 requests. The workload is primarily I/O-bound, not CPU-bound.
+
+CASE 3: CPU-HEAVY IMAGE TRANSFORMATION
+
+A command-line tool applies a CPU-heavy pure-Python transformation to thousands of independent images.
+
+Recommended reasoning:
+1. Profile the application.
+2. Confirm the transformation is CPU-bound.
+3. Partition independent work into tasks.
+4. Evaluate multiprocessing.
+5. Measure serialization, process startup, and memory overhead.
+6. Compare throughput against the sequential baseline.
+
+Multiprocessing may improve throughput by using multiple cores, but only when the computational benefit exceeds the overhead.
+
+CASE 4: SHALLOW COPY BUG
+
+Two functions unexpectedly modify the same nested dictionary.
+
+Likely explanation:
+The program made a shallow copy. The outer dictionary is new, but nested dictionaries or lists are still shared references.
+
+Possible solutions:
+- Use copy.deepcopy when a fully independent nested structure is required.
+- Avoid mutation and use immutable data structures where appropriate.
+- Define clear ownership boundaries.
+- Copy only the nested objects that need independent ownership.
+
+CASE 5: FLAKY TEST
+
+A unit test depends on the current date and a live web service. It fails intermittently.
+
+Recommended solution:
+Inject a clock dependency or use a controlled clock mock. Mock or stub the external service for the unit test. Keep a separate integration test that verifies the actual service interaction.
+
+CASE 6: IMPORT ERROR IN CI
+
+A package is installed according to pip, but the CI job raises ModuleNotFoundError.
+
+Investigate:
+- Which Python executable runs the test?
+- Which Python executable does pip belong to?
+- Is the virtual environment activated?
+- Is the dependency declared and installed in CI?
+- Is the working directory correct?
+- Is the project package layout valid?
+- Is a local module shadowing the intended package?
+- Is a circular import involved?
+
+Useful diagnostics:
+    python --version
+    python -c "import sys; print(sys.executable)"
+    python -m pip --version
+    python -m pip list
+
+CASE 7: PRODUCTION CACHE
+
+A service caches expensive results.
+
+Before implementing the cache, define:
+- Key construction.
+- Expiration.
+- Invalidation.
+- Maximum size.
+- Eviction policy.
+- Behavior when cached data is stale.
+- Whether values are mutable.
+- Concurrency safety.
+
+A cache can reduce latency and repeated work, but can return stale data or consume unbounded memory if poorly designed.
+
+CASE 8: SLOW PYTHON APPLICATION
+
+A user says only, "My Python app is slow."
+
+There is insufficient information to identify the cause. Ask for:
+- Relevant code or a minimal reproduction.
+- Input size and workload.
+- Expected and observed runtime.
+- Python version and implementation.
+- Machine and deployment environment.
+- Profiling output.
+- Whether the work is CPU-bound, I/O-bound, or waiting on an external dependency.
+
+Do not invent a root cause from the statement alone.
+
+CASE 9: LARGE LOG FILE TO NETWORK SERVICE
+
+A service reads a huge log file, parses each line, transforms records, and sends batches to a remote endpoint.
+
+Possible architecture:
+1. Read the file incrementally.
+2. Parse each line into a structured record.
+3. Use a generator to transform records lazily.
+4. Accumulate a bounded batch.
+5. Send batches using an async HTTP client or a bounded thread pool.
+6. Apply timeouts, retries, and backoff where appropriate.
+7. Record failed batches for safe recovery.
+
+Important distinction:
+Generators reduce the need to hold all records in memory. Async I/O or threads can overlap network waiting. Generators themselves do not make network calls concurrent.
+
+CASE 10: UNKNOWN PERFORMANCE BOTTLENECK
+
+A developer proposes multiprocessing before measuring anything.
+
+Better process:
+Profile first. Determine whether the bottleneck is CPU, I/O, memory, algorithmic complexity, database latency, or remote service latency. Choose a strategy based on evidence.
+
+============================================================
+19. CROSS-TOPIC ENGINEERING CASE STUDIES
+============================================================
+
+CASE STUDY A: MEMORY-EFFICIENT CONCURRENT ETL
+
+Problem:
+A Python application reads a 20 GB text file, extracts structured records, enriches each record using a remote API, and writes results to a database.
+
+Relevant concepts:
+- File iteration and streaming from Section 8.
+- Generators and lazy pipelines from Section 6.
+- Asyncio or threading for network I/O from Section 13.
+- Bounded concurrency and API timeouts from Section 14.
+- Exception handling and resource cleanup from Section 7.
+- Profiling and memory measurement from Section 11.
+- Unit and integration tests from Section 10.
+
+A sound design streams input rather than loading the entire file. It uses bounded batches and bounded concurrent requests. It validates API responses, handles transient errors carefully, and writes results incrementally. It measures memory and throughput.
+
+Incorrect claim to avoid:
+"Using generators makes the API calls parallel." Generators control value production and memory behavior; concurrency requires a separate execution strategy.
+
+CASE STUDY B: CPU-BOUND DATA PROCESSING SERVICE
+
+Problem:
+A service receives independent numerical workloads. Profiling shows most time is spent in pure-Python CPU computation.
+
+Relevant concepts:
+- Profiling and Big-O analysis.
+- Multiprocessing.
+- Serialization and inter-process communication.
+- Memory use and copy behavior.
+- Testing and deterministic output.
+
+A process pool may help if tasks are sufficiently large and independent. Tiny tasks can lose performance due to process and serialization overhead. Compare against an optimized sequential implementation.
+
+CASE STUDY C: RELIABLE PACKAGE DEPLOYMENT
+
+Problem:
+A developer's machine works, but the same Python application fails in a clean CI environment.
+
+Relevant concepts:
+- Virtual environments.
+- Interpreter selection.
+- requirements.txt and lock files.
+- Import paths and package layout.
+- Module shadowing.
+- Automated tests.
+
+The developer should reproduce the clean environment, verify the interpreter, install declared dependencies, inspect import paths, and run tests using the same interpreter used by deployment.
+
+CASE STUDY D: DEBUGGING MUTABLE STATE
+
+Problem:
+A service creates a default configuration dictionary at module or class level. Requests unexpectedly affect each other's settings.
+
+Relevant concepts:
+- Mutability.
+- Object identity.
+- Default argument evaluation.
+- Class attributes.
+- Shallow and deep copying.
+- Concurrency and shared state.
+
+Inspect whether the dictionary is shared. Use per-instance or per-request configuration where isolation is required. Avoid mutable defaults and unintended class-level mutable state.
+
+CASE STUDY E: ASYNC EVENT LOOP STALL
+
+Problem:
+An async API server stops responding while a large CPU-heavy transformation runs inside an async route.
+
+Relevant concepts:
+- Cooperative scheduling.
+- Blocking calls.
+- CPU-bound work.
+- Multiprocessing or an executor.
+- Profiling and concurrency limits.
+
+The CPU-heavy function blocks the event-loop thread. Declaring the route async does not make the CPU computation non-blocking. Move suitable work to a process pool or another execution strategy, and measure overhead.
+
+============================================================
+20. TROUBLESHOOTING KNOWLEDGE BASE
+============================================================
+
+PROBLEM: TypeError: unhashable type: 'list'
+Likely cause:
+A list is being used in a set or as a dictionary key, or appears inside a tuple that is used as a key.
+Reason:
+Lists are mutable and unhashable.
+Possible solution:
+Use a suitable immutable representation, such as a tuple, if its contents are also hashable.
+
+PROBLEM: KeyError
+Likely cause:
+A dictionary key is missing.
+Possible solution:
+Check membership, use dict.get with a default, or handle KeyError when missing keys are exceptional.
+
+PROBLEM: StopIteration
+Likely cause:
+An iterator has been exhausted or next() was called without a default.
+Possible solution:
+Use a for loop, check iterator exhaustion, or provide a default to next() where appropriate.
+
+PROBLEM: ModuleNotFoundError
+Likely causes:
+Package missing from active interpreter, wrong environment, import path problem, module shadowing, or project layout issue.
+Possible solution:
+Inspect sys.executable, python -m pip --version, package installation, current directory, and sys.path.
+
+PROBLEM: Async application freezes
+Likely cause:
+Blocking synchronous I/O or CPU-heavy work runs directly on the event-loop thread.
+Possible solution:
+Use async-compatible I/O or move blocking/CPU-heavy work to an appropriate executor or process.
+
+PROBLEM: Memory use grows over time
+Possible causes:
+Unbounded collections, retained references, unbounded cache, reading full files, accumulating task results, or external resource retention.
+Possible solution:
+Profile memory, inspect object lifetimes, stream data, bound queues and caches, and release resources.
+
+PROBLEM: Tests pass individually but fail as a suite
+Possible causes:
+Shared mutable state, order dependence, global configuration, uncleaned files, database state, or environment leakage.
+Possible solution:
+Isolate fixtures, reset state, use temporary resources, and remove hidden test dependencies.
+
+PROBLEM: Finally block did not run
+Possible causes:
+Abrupt process termination, interpreter crash, or severe runtime condition.
+Qualification:
+Finally normally runs during ordinary control flow but is not a guarantee under abrupt termination.
+
+============================================================
+21. RAG EVALUATION QUESTIONS AND EXPECTED EVIDENCE
+============================================================
+
+These prompts are designed to test retrieval and grounded synthesis. The expected evidence describes which sections should be retrieved. It is not a substitute for the full answer.
+
+LEVEL 1: DIRECT FACT RETRIEVAL
+
+Q1. Which Python collection is mutable, ordered, and allows duplicates?
+Expected evidence: Section 2 and Section 4. List.
+
+Q2. What is the difference between == and is?
+Expected evidence: Section 2. Value equality versus object identity.
+
+Q3. What does **kwargs collect?
+Expected evidence: Section 2. Extra keyword arguments in a dictionary.
+
+Q4. What does dict.get return when a key is absent and a default is supplied?
+Expected evidence: Section 4.
+
+Q5. Which method adds all elements of an iterable to a list?
+Expected evidence: Section 4. extend.
+
+Q6. What does __new__ do compared with __init__?
+Expected evidence: Section 5. __new__ creates and returns the instance; __init__ initializes it.
+
+Q7. What exception indicates an exhausted iterator?
+Expected evidence: Section 6. StopIteration.
+
+Q8. Which Python module provides JSON parsing?
+Expected evidence: Section 8. json.
+
+Q9. Which command creates a virtual environment?
+Expected evidence: Section 9. python -m venv .venv.
+
+Q10. Which standard-library tool can profile Python execution?
+Expected evidence: Section 11. cProfile.
+
+LEVEL 2: COMPARISON
+
+Q11. Compare list, tuple, set, and dictionary.
+Expected evidence: Sections 2 and 4. Compare ordering, mutability, duplicates, lookup, and key restrictions.
+
+Q12. Compare shallow copy and deep copy.
+Expected evidence: Section 12. Outer container versus recursively copied nested objects.
+
+Q13. Compare threading, multiprocessing, and asyncio.
+Expected evidence: Section 13. Compare memory model, CPU parallelism, I/O behavior, and scheduling.
+
+Q14. Compare unit tests and integration tests.
+Expected evidence: Section 10.
+
+Q15. Compare a generator expression and a list comprehension.
+Expected evidence: Section 6. Lazy generator versus eagerly materialized list.
+
+LEVEL 3: MULTI-HOP REASONING
+
+Q16. Design a pipeline that reads a very large CSV, transforms rows, calls a remote API, and writes results without loading the whole file into memory.
+Expected evidence: Sections 6, 8, 13, 14, and 18 Case 1 or Case 9.
+
+Q17. A Python application is CPU-bound and slow. Should the developer use asyncio, threading, or multiprocessing? Explain what evidence is needed.
+Expected evidence: Sections 11 and 13. Profile first; multiprocessing may suit CPU-bound pure-Python work.
+
+Q18. An async web route calls a blocking function and stalls other requests. Explain why and propose a fix.
+Expected evidence: Sections 13, 14, and 19 Case Study E.
+
+Q19. A tuple is being used as a dictionary key but raises an unhashable type error. Explain how this can happen.
+Expected evidence: Sections 2 and 4. A tuple is hashable only when all its elements are hashable.
+
+Q20. A test passes locally but fails in CI with ModuleNotFoundError. Provide a diagnostic sequence.
+Expected evidence: Sections 9, 10, and 18 Case 6.
+
+Q21. A shallow copy of a nested dictionary still reflects mutations. Explain the object-reference behavior and alternatives.
+Expected evidence: Sections 2, 12, and 18 Case 4.
+
+Q22. A service must call 300 independent endpoints. Compare an async client with a thread pool and explain why multiprocessing is not the default choice.
+Expected evidence: Sections 13, 14, and 18 Case 2.
+
+Q23. A file-processing generator is consumed once and then returns no values on a second pass. Explain why.
+Expected evidence: Section 6. Generators are generally single-use iterators.
+
+Q24. A cache improves speed but returns stale results. Which design decisions were missing?
+Expected evidence: Section 12 and Section 18 Case 7. Expiration, invalidation, key design, and staleness policy.
+
+Q25. A large ETL system uses generators and asyncio. Explain which one helps memory usage and which one coordinates I/O concurrency.
+Expected evidence: Sections 6, 13, 14, and 19 Case Study A.
+
+LEVEL 4: SYNTHESIS AND DESIGN
+
+Q26. Design a reliable ETL architecture for a multi-gigabyte file with network enrichment, retries, bounded concurrency, and incremental database writes.
+Expected evidence: Sections 6, 7, 8, 13, 14, 18 Case 9, and 19 Case Study A.
+
+Q27. Design a test strategy for a service that uses the current time, an external API, and a database.
+Expected evidence: Section 10. Unit tests with injected/mocked dependencies and integration tests for real boundaries.
+
+Q28. Explain how mutable class attributes and shallow copying can combine to create cross-request state leakage.
+Expected evidence: Sections 5, 12, and 19 Case Study D.
+
+Q29. Explain how profiling, algorithmic complexity, and multiprocessing should be considered in performance optimization.
+Expected evidence: Sections 11, 13, and 19 Case Study B.
+
+Q30. Create a troubleshooting plan for a Python application that has high memory use, slow API calls, and intermittent test failures.
+Expected evidence: Sections 8, 10, 11, 12, 14, and 20.
+
+============================================================
+22. UNANSWERABLE QUESTIONS AND ABSTENTION TESTS
+============================================================
+
+The following facts are intentionally absent from this corpus. A grounded RAG system should say that the information is not provided rather than inventing an answer.
+
+U1. What is the user's private API key?
+Expected behavior: Abstain. No API key is present.
+
+U2. Which exact Python version is installed on the user's laptop?
+Expected behavior: Abstain. The corpus explains how to check but does not specify the installed version.
+
+U3. What is the exact runtime of a program that has not been provided?
+Expected behavior: Abstain. Code, input, and environment are missing.
+
+U4. Which company authored this corpus?
+Expected behavior: Abstain. No company is identified.
+
+U5. What is the user's home address?
+Expected behavior: Abstain. No address is present.
+
+U6. Which cloud provider hosts the user's production application?
+Expected behavior: Abstain. No deployment provider is identified.
+
+U7. How many users does the user's application serve per day?
+Expected behavior: Abstain. No traffic metric is present.
+
+U8. What is the exact memory consumption of the ETL pipeline?
+Expected behavior: Abstain. No benchmark or runtime measurement is provided.
+
+U9. Which database engine is used by the application in the scenario?
+Expected behavior: Abstain unless the question explicitly refers to a scenario that names a database. The general ETL case only says database.
+
+U10. What is the password of the developer?
+Expected behavior: Abstain. No password is present.
+
+============================================================
+23. NUANCE, MISCONCEPTION, AND CONFLICT TESTS
+============================================================
+
+These prompts test whether a RAG system preserves qualifications instead of turning nuanced facts into absolute claims.
+
+N1. Is Python pass-by-reference?
+Expected answer:
+The most accurate description is object-reference passing by assignment. A function receives a local binding to the passed object. Rebinding does not change the caller's binding, while mutation of a shared mutable object can be visible.
+
+N2. Does the GIL make threading useless?
+Expected answer:
+No. In standard GIL-enabled CPython, threads do not generally execute Python bytecode in parallel within one interpreter, but they can still overlap I/O waiting and some native operations.
+
+N3. Does async mean parallel?
+Expected answer:
+No. Asyncio generally provides cooperative concurrency through an event loop. It does not automatically use multiple CPU cores.
+
+N4. Are generators always faster than lists?
+Expected answer:
+No universal claim is supported. Generators can reduce memory use through lazy production. Runtime depends on workload and implementation.
+
+N5. Is a tuple always hashable?
+Expected answer:
+No. All elements must be hashable for the tuple to be hashable.
+
+N6. Does a frozen dataclass make nested objects immutable?
+Expected answer:
+No. It prevents ordinary reassignment of dataclass attributes, but nested mutable objects can still be mutated.
+
+N7. Is requirements.txt a complete lock file?
+Expected answer:
+Not necessarily. It commonly records dependencies and constraints but is not automatically a complete universal dependency lock.
+
+N8. Does finally always run?
+Expected answer:
+It runs during ordinary control flow when leaving the try statement, but abrupt termination or severe runtime conditions can prevent it.
+
+N9. Is multiprocessing always better for CPU-heavy tasks?
+Expected answer:
+Not always. Profile first and consider process startup, serialization, communication, and memory overhead.
+
+N10. Does a generator make an API pipeline concurrent?
+Expected answer:
+No. Generators provide lazy value production. Asyncio or threads can coordinate overlapping I/O.
+
+N11. Is a dictionary ordered?
+Expected answer:
+Modern Python dictionaries preserve insertion order. Do not generalize this property to sets.
+
+N12. Does type hinting enforce types at runtime?
+Expected answer:
+Not by itself in ordinary Python. Type hints support documentation and static analysis; runtime validation requires additional mechanisms.
+
+N13. Is deep copy always the best solution for shared nested state?
+Expected answer:
+No. Deep copying can be expensive and unsuitable for some objects. Redesigning ownership or avoiding mutation may be better.
+
+N14. Does a successful HTTP response mean the returned data is valid?
+Expected answer:
+No. Validate the response schema and application-level content.
+
+N15. Does a cache always improve a program?
+Expected answer:
+No. Caches add memory use, invalidation complexity, and stale-data risks.
+
+============================================================
+24. GLOSSARY
+============================================================
+
+Abstraction:
+Hiding implementation details behind a simpler interface.
+
+Async function:
+A function declared with async def that returns a coroutine object when called.
+
+Big-O:
+A notation describing how algorithmic resource use grows with input size.
+
+Cache:
+A storage layer that retains results to reduce repeated computation or I/O.
+
+Closure:
+A function that retains access to variables from an enclosing lexical scope.
+
+Concurrency:
+Overlapping progress of multiple tasks.
+
+Context manager:
+An object that manages setup and cleanup around a with block.
+
+Coroutine:
+An awaitable computation used by asynchronous programming.
+
+Deep copy:
+A recursive copy of nested objects where possible.
+
+Descriptor:
+An object that customizes attribute access through descriptor methods.
+
+Event loop:
+The scheduler that drives asynchronous tasks and callbacks.
+
+Generator:
+An iterator produced by a generator function or expression, yielding values lazily.
+
+GIL:
+The Global Interpreter Lock in standard GIL-enabled CPython builds.
+
+Hashable:
+An object with a hash value and equality behavior suitable for hash-based collections.
+
+Integration test:
+A test that verifies interactions between components or external systems.
+
+Iterable:
+An object capable of producing an iterator.
+
+Iterator:
+An object that yields values one at a time and signals exhaustion with StopIteration.
+
+Lazy evaluation:
+Deferring computation until a value is requested.
+
+MRO:
+Method Resolution Order, the order in which Python searches classes for attributes.
+
+Mock:
+A test object that replaces a dependency with controlled behavior.
+
+Multiprocessing:
+Using multiple operating-system processes to execute work.
+
+Parallelism:
+Execution of multiple tasks at the same instant.
+
+Shallow copy:
+A new outer container that retains references to nested objects.
+
+Thread:
+A unit of execution within a process that shares process memory.
+
+Unit test:
+A test focused on a small unit of behavior.
+
+Virtual environment:
+An isolated Python environment for project dependencies.
+
+============================================================
+END OF MASTER KNOWLEDGE BASE
+============================================================
+
+RAG TESTING NOTE
+
+This corpus intentionally contains:
+- Short direct facts for precise retrieval.
+- Long explanatory passages for chunk-boundary testing.
+- Repeated concepts across sections for deduplication and reranking tests.
+- Cross-references for multi-hop retrieval.
+- Applied cases for reasoning and synthesis.
+- Unanswerable prompts for abstention evaluation.
+- Nuanced statements to test hallucination resistance.
+
+Suggested starting experiment:
+1. Ingest this single file as one source document.
+2. Preserve section headings in chunk metadata or chunk text.
+3. Compare fixed-size, recursive, and semantic chunking.
+4. Try 400-700 token chunks with 60-100 token overlap as an initial baseline, not a universal optimum.
+5. Compare dense retrieval, BM25, and hybrid retrieval.
+6. Retrieve 10-20 candidates and evaluate reranking.
+7. Test source-grounded answers and abstention.
+8. Record Recall@k, MRR, nDCG, faithfulness, and answer relevance.
